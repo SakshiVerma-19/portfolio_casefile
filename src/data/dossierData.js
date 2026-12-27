@@ -45,6 +45,11 @@ export const PORTRAIT_IMAGE_URL = sakshiImg;
 
 export const EVIDENCE_IMAGE_URL = beachImg;
 
+// Replace with any Spotify track or playlist embed URL
+// Tip: change "open.spotify.com/track/ID" -> "open.spotify.com/embed/track/ID"
+export const SPOTIFY_EMBED_URL =
+  'https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0';
+
 export const EVIDENCE_PHOTOS = [
   {
     id: 'beach',

@@ -10,6 +10,7 @@ import lampImg from '../../assets/lamp.png';
 import LaptopModal from './LaptopModal';
 import EvidencePhotosModal from './EvidencePhotosModal';
 import StickyNoteModal from './StickyNoteModal';
+import SpotifyPlayerModal from './SpotifyPlayerModal';
 import MagnifyingGlass from './MagnifyingGlass';
 import OpenBookDossier from './OpenBookDossier';
 import {
@@ -108,6 +109,7 @@ export default function DeskStage({
     };
   }, []);
   const [laptopOpen, setLaptopOpen] = useState(false);
+  const [spotifyOpen, setSpotifyOpen] = useState(false);
   const [evidencePhotosOpen, setEvidencePhotosOpen] = useState(false);
   const [isOpeningFolder, setIsOpeningFolder] = useState(false);
   const [lampOn, setLampOn] = useState(false);
@@ -209,9 +211,10 @@ export default function DeskStage({
 
           <button
             type="button"
-            title="Inspect AirPods Pro"
-            aria-label="Inspect AirPods Pro"
-            className="desk-prop relative flex items-center gap-gutter-sm p-gutter-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-md"
+            onClick={() => setSpotifyOpen(true)}
+            title="Play lab soundtrack on Spotify"
+            aria-label="Play lab soundtrack on Spotify"
+            className="desk-prop group relative flex items-center gap-gutter-sm p-gutter-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-md"
           >
             <img
               src={airpodsCaseImg}
@@ -230,6 +233,9 @@ export default function DeskStage({
                 className="w-7 h-auto drop-shadow-xl rotate-12 translate-y-1"
               />
             </div>
+            <span className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-state-change absolute -bottom-6 left-1/2 -translate-x-1/2 font-label text-label-sm text-dark-on-surface bg-dark-surface-container/95 border border-dark-outline-variant px-gutter-sm py-1 rounded-sm uppercase tracking-wider shadow-xl whitespace-nowrap">
+              ♪ Play soundtrack
+            </span>
           </button>
         </div>
 
@@ -685,6 +691,10 @@ export default function DeskStage({
       <StickyNoteModal
         isOpen={stickyModalOpen}
         onClose={() => setStickyModalOpen(false)}
+      />
+      <SpotifyPlayerModal
+        isOpen={spotifyOpen}
+        onClose={() => setSpotifyOpen(false)}
       />
     </main>
   );
