@@ -1,18 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import airpodsCaseImg from '../assets/airpods-case.png';
 import airpodLeftImg from '../assets/airpod-left.png';
 import airpodRightImg from '../assets/airpod-right.png';
 import macbookProImg from '../assets/macbook-pro.png';
 import coffeeCupImg from '../assets/coffee-cup.png';
-import notebookPenImg from '../assets/notebook-pen.png';
 import stickynotesImg from '../../assets/stickynotes.png';
 import ploroidImg from '../../assets/ploroid.png';
 import lampImg from '../../assets/lamp.png';
 import LaptopModal from './LaptopModal';
+import EvidencePhotosModal from './EvidencePhotosModal';
+import StickyNoteModal from './StickyNoteModal';
 import MagnifyingGlass from './MagnifyingGlass';
 import OpenBookDossier from './OpenBookDossier';
 import {
-  EVIDENCE_IMAGE_URL,
+  EVIDENCE_PHOTOS,
   PORTRAIT_IMAGE_URL,
   STICKY_NOTES,
   TAB_ORDER,
@@ -76,26 +77,64 @@ export default function DeskStage({
   onOpenPage,
   onDeclassifyAll,
 }) {
-  const [remarks, setRemarks] = useState(() => {
-    try {
-      const saved = localStorage.getItem('casefile_sakshi_remarks');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // Ignore storage errors and use default dummy remarks
-    }
-    return STICKY_NOTES;
-  });
+  const [approvedNotes, setApprovedNotes] = useState([]);
+  const remarks = [...STICKY_NOTES, ...approvedNotes];
   const [stickyIndex, setStickyIndex] = useState(0);
-  const [isAddingRemark, setIsAddingRemark] = useState(false);
-  const [newRemarkText, setNewRemarkText] = useState('');
-  const [newRemarkAuthor, setNewRemarkAuthor] = useState('');
+  const [stickyModalOpen, setStickyModalOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/notes')
+      .then((res) => (res.ok ? res.json() : { notes: [] }))
+      .then((data) => {
+        if (!active || !Array.isArray(data.notes) || data.notes.length === 0) {
+          return;
+        }
+        const formatted = data.notes.map((n, idx) => ({
+          verdict: `VERDICT #${String(STICKY_NOTES.length + idx + 1).padStart(
+            2,
+            '0'
+          )}`,
+          text: n.text,
+          author: n.author || '— Anonymous',
+        }));
+        setApprovedNotes(formatted);
+      })
+      .catch(() => {
+        // Silently keep default remarks when API is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [laptopOpen, setLaptopOpen] = useState(false);
+  const [evidencePhotosOpen, setEvidencePhotosOpen] = useState(false);
   const [isOpeningFolder, setIsOpeningFolder] = useState(false);
   const [lampOn, setLampOn] = useState(false);
   const [hasInteractedLamp, setHasInteractedLamp] = useState(false);
+  const [currentTime, setCurrentTime] = useState(() =>
+    new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    })
+  );
+
+  useEffect(() => {
+    const updateClock = () => {
+      setCurrentTime(
+        new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        })
+      );
+    };
+    const timerId = setInterval(updateClock, 1000);
+    return () => clearInterval(timerId);
+  }, []);
 
   const toggleLamp = () => {
     setHasInteractedLamp(true);
@@ -118,33 +157,6 @@ export default function DeskStage({
     setStickyIndex((prev) => (prev + 1) % remarks.length);
   };
 
-  const handleSubmitRemark = (e) => {
-    e.preventDefault();
-    const trimmedText = newRemarkText.trim();
-    if (!trimmedText) return;
-    const formattedText = trimmedText.startsWith('"')
-      ? trimmedText
-      : `"${trimmedText}"`;
-    const author = newRemarkAuthor.trim()
-      ? `— ${newRemarkAuthor.trim()}`
-      : '— Anonymous';
-    const nextNum = String(remarks.length + 1).padStart(2, '0');
-    const updated = [
-      ...remarks,
-      { verdict: `VERDICT #${nextNum}`, text: formattedText, author },
-    ];
-    setRemarks(updated);
-    setStickyIndex(updated.length - 1);
-    setNewRemarkText('');
-    setNewRemarkAuthor('');
-    setIsAddingRemark(false);
-    try {
-      localStorage.setItem('casefile_sakshi_remarks', JSON.stringify(updated));
-    } catch {
-      // Ignore storage quota errors
-    }
-  };
-
   const currentRemark = remarks[stickyIndex] || remarks[0];
 
   const renderDeskContent = () => (
@@ -157,7 +169,7 @@ export default function DeskStage({
             aria-hidden="true"
           />
           <span className="font-label text-title-lg text-dark-on-surface tabular-nums tracking-widest leading-none">
-            02:14
+            {currentTime}
           </span>
           <span className="font-label text-label-sm text-dark-on-surface-variant uppercase leading-none">
             IN THE LAB
@@ -381,104 +393,64 @@ export default function DeskStage({
             isOpeningFolder ? 'opacity-70 scale-95' : ''
           }`}
         >
-          <div className="desk-prop relative w-full max-w-[260px] text-on-paper">
-            {/* Soft desk shadow beneath sticky note */}
-            <div
-              aria-hidden="true"
-              className="absolute bottom-[16%] left-[18%] right-[15%] h-6 -rotate-[10deg] bg-black/75 blur-md rounded-sm -z-10 pointer-events-none"
-            />
-            <img
-              src={stickynotesImg}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-auto drop-shadow-[0_18px_22px_rgba(0,0,0,0.85)] select-none pointer-events-none"
-            />
-            <div className="absolute top-[18%] left-[18%] right-[16%] bottom-[21%] -rotate-[10deg] flex flex-col justify-between p-2.5">
-              {!isAddingRemark ? (
-                <>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-label text-[9px] font-semibold text-stamp uppercase tracking-wider">
-                        {currentRemark.verdict}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setIsAddingRemark(true)}
-                        className="font-label text-[9px] text-olive hover:text-stamp uppercase cursor-pointer px-1 py-0.5 border border-on-paper/25 rounded-sm bg-white/30"
-                      >
-                        + Add
-                      </button>
-                    </div>
-                    <p
-                      id="sticky-note-text"
-                      className="font-body text-[11px] text-on-paper leading-snug"
-                    >
-                      {currentRemark.text}
-                    </p>
-                    <span className="font-label text-[9px] text-on-paper-muted italic text-right">
-                      {currentRemark.author}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-on-paper/20">
-                    <span
-                      id="sticky-note-counter"
-                      className="font-label text-[10px] leading-none text-on-paper-muted uppercase"
-                    >
-                      {String(stickyIndex + 1).padStart(2, '0')} /{' '}
-                      {String(remarks.length).padStart(2, '0')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={cycleStickyNote}
-                      className="font-label text-[10px] leading-none text-stamp hover:text-olive uppercase cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive px-1 py-0.5"
-                    >
-                      NEXT ↻
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <form
-                  onSubmit={handleSubmitRemark}
-                  className="flex flex-col justify-between h-full gap-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-label text-[9px] font-semibold text-stamp uppercase tracking-wider">
-                      Leave Remark
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setIsAddingRemark(false)}
-                      className="font-label text-[9px] text-on-paper-muted hover:text-stamp uppercase cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                  <textarea
-                    value={newRemarkText}
-                    onChange={(e) => setNewRemarkText(e.target.value)}
-                    placeholder="Guilty of..."
-                    maxLength={95}
-                    rows={2}
-                    required
-                    className="w-full bg-white/55 border border-on-paper/25 rounded-sm px-1.5 py-1 text-[10px] font-body text-on-paper placeholder:text-on-paper-muted/70 focus:outline-none focus:border-stamp resize-none leading-tight"
-                  />
-                  <input
-                    type="text"
-                    value={newRemarkAuthor}
-                    onChange={(e) => setNewRemarkAuthor(e.target.value)}
-                    placeholder="Your alias (optional)"
-                    maxLength={24}
-                    className="w-full bg-white/55 border border-on-paper/25 rounded-sm px-1.5 py-0.5 text-[9px] font-label text-on-paper placeholder:text-on-paper-muted/70 focus:outline-none focus:border-stamp"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full bg-stamp text-on-stamp font-label text-[9px] uppercase tracking-wider py-1 rounded-sm hover:bg-olive transition-colors cursor-pointer"
+          <div className="flex flex-col items-center w-full max-w-[260px]">
+            <div className="desk-prop relative w-full text-on-paper">
+              {/* Soft desk shadow beneath sticky note */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-[16%] left-[18%] right-[15%] h-6 -rotate-[10deg] bg-black/75 blur-md rounded-sm -z-10 pointer-events-none"
+              />
+              <img
+                src={stickynotesImg}
+                alt=""
+                aria-hidden="true"
+                className="w-full h-auto drop-shadow-[0_18px_22px_rgba(0,0,0,0.85)] select-none pointer-events-none"
+              />
+              <div className="absolute top-[18%] left-[18%] right-[16%] bottom-[21%] -rotate-[10deg] flex flex-col justify-between p-3">
+                <div className="flex flex-col gap-1">
+                  <span className="font-label text-[9px] font-semibold text-stamp uppercase tracking-wider">
+                    {currentRemark.verdict}
+                  </span>
+                  <p
+                    id="sticky-note-text"
+                    className="font-body text-[12px] text-on-paper leading-snug"
                   >
-                    File Verdict
+                    {currentRemark.text}
+                  </p>
+                  <span className="font-label text-[9px] text-on-paper-muted italic text-right">
+                    {currentRemark.author}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between pt-1.5 border-t border-on-paper/20">
+                  <span
+                    id="sticky-note-counter"
+                    className="font-label text-[10px] leading-none text-on-paper-muted uppercase"
+                  >
+                    {String(stickyIndex + 1).padStart(2, '0')} /{' '}
+                    {String(remarks.length).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={cycleStickyNote}
+                    className="font-label text-[10px] leading-none text-stamp hover:text-olive uppercase cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive px-1 py-0.5"
+                  >
+                    NEXT ↻
                   </button>
-                </form>
-              )}
+                </div>
+              </div>
             </div>
+
+            {/* Leave a Note Button Below Sticky Note */}
+            <button
+              type="button"
+              onClick={() => setStickyModalOpen(true)}
+              className="-mt-4 relative z-20 inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-dark-surface-container/95 text-[#EAD683] border border-[#EAD683]/50 font-label text-[11px] uppercase tracking-wider shadow-xl hover:bg-[#EAD683] hover:text-on-paper transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                edit_note
+              </span>
+              <span>Leave a note</span>
+            </button>
           </div>
 
           <div
@@ -494,19 +466,51 @@ export default function DeskStage({
 
           <button
             type="button"
-            onClick={() => onOpenPage('evidence')}
+            onClick={() => setEvidencePhotosOpen(true)}
+            title="View photographic evidence"
+            aria-label="View photographic evidence"
             className="desk-prop relative w-52 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
           >
-            {/* Back Polaroid with Silver Paperclip */}
+            {/* Back Polaroid: Sunset */}
             <div
               aria-hidden="true"
-              className="relative -rotate-6 -translate-x-2 translate-y-2 drop-shadow-xl"
+              className="relative -rotate-[11deg] -translate-x-5 translate-y-4 drop-shadow-xl"
             >
-              <SilverPaperclip className="absolute -top-3.5 left-[44%] -rotate-12 z-20 scale-90" />
-              <img src={notebookPenImg} alt="" className="w-full h-auto" />
+              <SilverPaperclip className="absolute -top-3.5 left-[42%] -rotate-12 z-20 scale-90" />
+              <img
+                src={ploroidImg}
+                alt=""
+                className="w-full h-auto select-none pointer-events-none"
+              />
+              <div className="absolute top-[9.5%] left-[26%] right-[26%] bottom-[24.5%] bg-dark-surface overflow-hidden">
+                <img
+                  src={EVIDENCE_PHOTOS[2].src}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
-            {/* Front Polaroid with Silver Paperclip */}
-            <div className="relative rotate-3 -mt-28">
+            {/* Middle Polaroid: Cat */}
+            <div
+              aria-hidden="true"
+              className="relative rotate-[7deg] translate-x-4 -mt-32 drop-shadow-xl"
+            >
+              <SilverPaperclip className="absolute -top-3.5 left-[54%] rotate-12 z-20 scale-90" />
+              <img
+                src={ploroidImg}
+                alt=""
+                className="w-full h-auto select-none pointer-events-none"
+              />
+              <div className="absolute top-[9.5%] left-[26%] right-[26%] bottom-[24.5%] bg-dark-surface overflow-hidden">
+                <img
+                  src={EVIDENCE_PHOTOS[1].src}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+            {/* Front Polaroid: Beach */}
+            <div className="relative -rotate-2 -mt-32">
               <SilverPaperclip className="absolute -top-3.5 left-1/2 -translate-x-1/2 rotate-6 z-20 scale-95" />
               <img
                 src={ploroidImg}
@@ -516,13 +520,13 @@ export default function DeskStage({
               />
               <div className="absolute top-[9.5%] left-[26%] right-[26%] bottom-[24.5%] bg-dark-surface overflow-hidden">
                 <img
-                  src={EVIDENCE_IMAGE_URL}
-                  alt="Project evidence stack"
+                  src={EVIDENCE_PHOTOS[0].src}
+                  alt="Photographic evidence stack"
                   className="w-full h-full object-cover"
                 />
               </div>
               <span className="absolute bottom-[7%] left-[24%] right-[24%] font-label text-[9px] font-semibold tracking-wider text-on-paper uppercase block text-center leading-tight">
-                EVIDENCE: RECENT WORKS
+                EVIDENCE: PHOTOS (03)
               </span>
             </div>
           </button>
@@ -674,6 +678,14 @@ export default function DeskStage({
       </button>
 
       <LaptopModal isOpen={laptopOpen} onClose={() => setLaptopOpen(false)} />
+      <EvidencePhotosModal
+        isOpen={evidencePhotosOpen}
+        onClose={() => setEvidencePhotosOpen(false)}
+      />
+      <StickyNoteModal
+        isOpen={stickyModalOpen}
+        onClose={() => setStickyModalOpen(false)}
+      />
     </main>
   );
 }

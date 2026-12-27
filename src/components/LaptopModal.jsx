@@ -124,7 +124,7 @@ export default function LaptopModal({ isOpen, onClose }) {
           </div>
 
           <div className="flex items-center justify-between pt-1 border-t border-dark-outline-variant text-[9px] sm:text-[10px] font-label text-dark-on-surface-variant uppercase">
-            <span>+91 9187554665</span>
+            <span>CASE ID: SK-2026-042</span>
             <span>ESC TO CLOSE</span>
           </div>
         </div>

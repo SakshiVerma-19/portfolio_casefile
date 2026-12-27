@@ -1,3 +1,8 @@
+import sakshiImg from '../../assets/sakshi.png';
+import beachImg from '../../assets/beach.jpeg';
+import catImg from '../../assets/cat.jpeg';
+import sunsetImg from '../../assets/sunset.jpeg';
+
 export const TAB_ORDER = [
   'profile',
   'skills',
@@ -36,11 +41,30 @@ export const STICKY_NOTES = [
   },
 ];
 
-export const PORTRAIT_IMAGE_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBzCrZeBgUzMTAH_Xxw4ew2_6ch0nAO6XQaUDQHHv1S8wNQ67zXADigXh-hCtVrw1jbKMXBcQr1F2y6zHPqSOLMKiTyDgBH06FetZAY-Q2o7c_2FBzVAxrkfpZpNoMrO0q60yTdwIGc00N8OOLzkDcXaCiZsQHb6J1YF8WaZJ34MGgI81RvR0ZZXTAJM-EH89usV2ZfcLHsYXHdi47iktRxY-F_RNUPE7VsczouWmGTpDxVjK21NVr6cro';
+export const PORTRAIT_IMAGE_URL = sakshiImg;
 
-export const EVIDENCE_IMAGE_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCJJ8unUzTp0hAwcZJlhxiPWWN2yhpTavjQ0r6xjJbljBCuVG-0h59aaD6X_ZB8phvsqvMzju_MJPYHAPBjDY26X6vgqu536Xtk62-NlEbaNMlG9IqPMURmgzMUIFjpfY9glLDC5uWn1qJTNPyhozxSkwqLPraJw0x43tXBWfhQV6JvgkUgXqdwY-nyUeQsQ-TAUotErBzETwV8I4iZbh-WDbN7RWCKv4xCvpXa99HJ7llSoFK99vvQoR77';
+export const EVIDENCE_IMAGE_URL = beachImg;
+
+export const EVIDENCE_PHOTOS = [
+  {
+    id: 'beach',
+    src: beachImg,
+    tag: 'EXHIBIT P-01',
+    caption: 'Shoreline at golden hour',
+  },
+  {
+    id: 'cat',
+    src: catImg,
+    tag: 'EXHIBIT P-02',
+    caption: 'Suspicious feline witness',
+  },
+  {
+    id: 'sunset',
+    src: sunsetImg,
+    tag: 'EXHIBIT P-03',
+    caption: 'Dusk surveillance shot',
+  },
+];
 
 export const EXHIBIT_DATA = {
   kavach: {

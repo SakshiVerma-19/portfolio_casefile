@@ -51,7 +51,7 @@ export default function UnclassifiedPanel() {
               Summon the Subject
             </h3>
             <p className="font-body text-body-sm text-dark-on-surface-variant mt-gutter-sm">
-              sakshi.ve@outlook.com • +91 9187554665
+              sakshi.ve@outlook.com
             </p>
           </div>
           <div className="flex flex-wrap gap-gutter-sm">

@@ -1,3 +1,5 @@
+import { PORTRAIT_IMAGE_URL } from '../data/dossierData';
+
 export default function CaseBoard({ onOpenPage }) {
   return (
     <section id="stage-board" className="w-full animate-folder-reveal">
@@ -59,17 +61,13 @@ export default function CaseBoard({ onOpenPage }) {
                 SUBJECT
               </span>
             </div>
-            {/* Clean Portrait Placeholder */}
-            <div className="aspect-[4/4] w-full bg-paper-muted border border-dashed border-light-outline flex flex-col items-center justify-center gap-1 text-on-paper-muted">
-              <span
-                className="material-symbols-outlined text-[36px] opacity-60"
-                aria-hidden="true"
-              >
-                person
-              </span>
-              <span className="font-label text-[9px] uppercase tracking-wider opacity-75">
-                Your Photo
-              </span>
+            {/* Subject Portrait */}
+            <div className="aspect-[4/4] w-full bg-dark-surface overflow-hidden border border-light-outline-variant">
+              <img
+                src={PORTRAIT_IMAGE_URL}
+                alt="Sakshi portrait"
+                className="w-full h-full object-cover object-top"
+              />
             </div>
             <div className="text-center">
               <h3 className="font-headline text-[14px] text-on-paper leading-tight">
